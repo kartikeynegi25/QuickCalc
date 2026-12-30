@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickCalc</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="container">
+        <header class ="topbar">
+            <div>
+                <h1>QuickCalc</h1>
+                <p>Stop guessing your selling price. Build costs, set margins, and add tax.</p>
+            </div>
+            <div class ="demo-bar">
+                <span class="demo-label">Examples:</span>
+                <button type="button" class="pill-btn" data-demo="coffee">Iced Latte</button>
+                <button type="button" class="pill-btn" data-demo="hoodie">Hoodie</button>
+                <button type="button" class="pill-btn" data-demo="service">Freelance</button>
+            </div>
+        </header>
+
+        <div class="mode-tabs">
+            <button type="button" class="tab-btn active" data-mode="forward">Cost → Selling Price</button>
+            <button type="button" class="tab-btn" data-mode="reverse">Reverse (Price → Profit)</button>
+        </div>
+
+        <main class="grid">
+            <!-- left side inputs-->
+             <section class="card">
+                <h2 class="section-title">1. Product & Tax Setup</h2>
+
+                <label for="itemName">Item/Product Name</label>
+                <input type="text" id="itemName" value="Cold Coffee" placeholder="e.g. Cold Coffee, Hoodie, PCB" />
+                
+                <div class="row">
+                    <div>
+                        <label for="currency">Currency</label>
+                        <select id="currency">
+                            <option value="₹">INR (₹)</option>
+                            <option value="$">USD ($)</option>
+                            <option value="€">EUR (€)</option>
+                            <option value="A$">AUD (A$)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="taxPreset">Country Tax Preset</label>
+                        <select id="taxPreset">
+                            <option value="india_5">India - Cafe / Restaurant GST (5%)</option>
+                            <option value="india_18" selected>India - Standard GST (18%)</option>
+                            <option value="india_12">India - GST (12%)</option>
+                            <option value="us_8">US - Sales Tax Example (8%)</option>
+                            <option value="uk_20">UK - Standard VAT (20%)</option>
+                            <option value="aus_10">Australia - GST (10%)</option>
+                            <option value="custom">Custom Tax %</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="taxRate">Tax Rate (%)</label>
+                <input type="number" id="taxRate" value="18" min="0" step="0.1" />
+                <small class="hint">You can edit this rate anytime-double-check your local rules.</small>
+
+                <hr />
+
+                <h2 class="section-title">2. Cost Breakdown</h2>
+                <div id="costList" class="cost-list"></div>
+                <button type="button" id="addCostBtn" class="btn-secondary">+ Add Cost Row</button>
+
+                <div class="row" style="margin-top: 16px;">
+                    <div>
+                        <label for="wastage">Wastage / Extra Buffer (%)</label>
+                        <input type="number" id="wastage" value="5" min="0" step="0.5" />
+                    </div>
+
+                    <div id="marginField">
+                        <label for="targetMargin">Target Profit Margin (%)</label>
+                        <input type="number" id="targetMargin" value="40" min="0" max="95" step="1" />
+                    </div>
+
+                     <div id="stickerField" style="display: none;">
+                        <label for="stickerPrice">Sticker Price (with tax)</label>
+                        <input type="number" id="stickerPrice" value="150" min="0" step="1" />
+                     </div>
+                </div>
+
+                <div id="roundingWrap" style="margin-top: 12px;">
+                    <label for="roundMode">Rounding</label>
+                    <select id="roundMode">
+                        <option value="none">Exact (no rounding)</option>
+                        <option value="5">Nearest 5</option>
+                        <option value="10">Nearest 10</option>
+                        <option value="9">Ends in 9 (e.g. 149)</option>
+                    </select>
+                </div>
+             </section>
+
+             <!-- right side output -->
+              <section class="card result-card">
+                <div class="result-header">
+                    <h2 class="section-title" style="margin-bottom: 0;">Price Breakdown</h2>
+                    <span id="modeBadge" class="badge">Forward Mode</span>
+                </div>
+                <p id="previewName" class="item-title">Cold Coffee</p>
+
+                <div class="stat-box">
+                    <span id="heroLabel">Final Customer Price (with tax)</span>
+                    <strong id="finalPrice">₹0.00</strong>
+                    <div class="sub-stat" id="marginBadge">Actual Margin: 0%</div>
+                </div>
+
+                <!-- visual stacked bar-->
+                 <div class="bar-wrap">
+                    <div class="bar-track">
+                        <div id="barCost" class="bar-seg seg-cost" style="width: 33%"></div>
+                        <div id="barProfit" class="bar-seg seg-profit" style="width: 33%"></div>
+                        <div id="barTax" class="bar-seg seg-tax" style="width: 34%"></div>
+                    </div>
+                    <div class="bar-legend">
+                        <span><i class="dot seg-cost"></i> Cost</span>
+                        <span><i class="dot seg-profit"></i> Profit</span>
+                        <span><i class="dot seg-tax"></i> Tax</span>
+                    </div>
+                 </div>
+
+                <ul class="breakdown">
+                    <li><span>Raw Cost Total</span><span id="rawCost">₹0.00</span></li>
+                    <li><span>Cost + Buffer/Wastage</span><span id="bufferedCost">₹0.00</span></li>
+                    <li><span>Your Base Price (before tax)</span><span id="basePrice">₹0.00</span></li>
+                    <li><span>Your Real Profit</span><span id="netProfit" class="green">₹0.00</span></li>
+                    <li><span id ="taxLabel">Tax (18%)</span><span id="taxAmount">₹0.00</span></li>
+                </ul>
+
+                <div class="tax-split" id="taxSplitBox">
+                    <!-- india gst split js se -->
+                </div>
+                
+                <div class="margin-check">
+                    <small><strong>Formula:</strong> <code>Base = Cost / (1 - Margin%)</code>. Tax is added on top so profit stays accurate.</small>
+                </div>
+              </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
